@@ -1,0 +1,12 @@
+{
+  "topic": "Docker nima?",
+  "telegramPost": "HTML, ≤3500 belgi",
+  "videoCaption": "≤900 belgi",
+  "instagramCaption": "oddiy matn, ≤2000 belgi, 5–10 heshteg",
+  "scenes": [
+    {"type": "TITLE",   "title": "...", "items": ["qisqa subtitle"], "narration": "..."},
+    {"type": "BULLETS", "title": "...", "items": ["≤4 ta, har biri ≤40 belgi"], "narration": "..."},
+    {"type": "CODE",    "title": "...", "code": "≤12 qator, har qator ≤32 belgi", "narration": "..."},
+    {"type": "FLOW",    "title": "...", "items": ["≤6 qadam, har biri ≤20 belgi"], "narration": "..."}
+  ]
+}

@@ -17,7 +17,7 @@ public record AgentProperties(
     public record Anthropic(
             String apiKey,
             @DefaultValue("claude-opus-5-5") String model,
-            @DefaultValue("8000") int maxTokens) {
+            @DefaultValue("16000") int maxTokens) {
     }
 
     public record Telegram(

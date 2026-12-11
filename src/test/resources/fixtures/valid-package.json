@@ -1,0 +1,13 @@
+{
+  "topic": "Docker nima?",
+  "telegramPost": "<b>🐳 Docker nima?</b>\n\nTasavvur qiling: siz koʻchib ketyapsiz va barcha narsalarni bitta konteynerga joylaysiz.\n\n<b>Docker</b> — ilovani kerakli hamma narsasi bilan birga <i>container</i>ga joylaydigan vosita.\n\n<pre>docker run -d -p 8080:80 nginx</pre>\n\n💡 Maslahat: image va container farqini chalkashtirmang.\n\nSiz Docker'ni qayerda ishlatgansiz?\n\n#docker #devops",
+  "videoCaption": "🐳 Docker nima? Ilovani bitta containerga joylab, istalgan joyda bir xil ishga tushiring. #docker #devops",
+  "instagramCaption": "🐳 Docker nima?\n\nDocker ilovani kerakli hamma narsasi bilan birga containerga joylaydi. Natijada u har qanday kompyuterda bir xil ishlaydi.\n\nSaqlab qoʻying va doʻstingizga yuboring!\n\n#docker #devops #container #dasturlash #oʻzbekcha #linux",
+  "scenes": [
+    {"type": "TITLE", "title": "Docker nima?", "items": ["3 daqiqada tushunamiz"], "narration": "Salom! Bugun Docker nima ekanini oddiy tilda tushuntiraman."},
+    {"type": "BULLETS", "title": "Oʻxshatish", "items": ["Konteyner = koʻchish qutisi", "Ichida hamma narsa bor", "Istalgan joyda ochiladi"], "narration": "Koʻchayotganda hamma narsani bitta qutiga joylaysiz. Docker ham ilovani shunday qutiga joylaydi."},
+    {"type": "FLOW", "title": "Qanday ishlaydi", "items": ["Dockerfile", "docker build", "Image", "docker run", "Container"], "narration": "Avval Dockerfile yoziladi, undan image yigʻiladi, imagedan esa container ishga tushadi."},
+    {"type": "CODE", "title": "Birinchi container", "code": "# nginx serverini ishga tushir\n$ docker run -d -p 8080:80 nginx\n$ docker ps", "narration": "Bu buyruq nginx veb serverini fon rejimida ishga tushiradi va sakkiz ming sakson portiga ulaydi."},
+    {"type": "BULLETS", "title": "Xulosa", "items": ["Image — shablon", "Container — ishlayotgan nusxa", "Bir xil muhit hamma joyda"], "narration": "Esda tuting: image bu shablon, container esa undan ishga tushgan nusxa. Keyingi darsda Dockerfile yozamiz."}
+  ]
+}
