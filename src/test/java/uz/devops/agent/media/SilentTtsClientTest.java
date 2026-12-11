@@ -14,7 +14,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 class SilentTtsClientTest {
 
-    private static final FfmpegRunner FFMPEG = new FfmpegRunner("ffmpeg", "ffprobe", Duration.ofSeconds(60));
+    private static final FfmpegRunner FFMPEG = MediaTestSupport.FFMPEG;
 
     @TempDir
     Path tmp;

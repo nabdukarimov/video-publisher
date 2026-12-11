@@ -1,6 +1,7 @@
 package uz.devops.agent.config;
 
 import java.net.http.HttpClient;
+import java.nio.file.Path;
 import java.time.Duration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -12,6 +13,8 @@ import uz.devops.agent.media.SilentTtsClient;
 import uz.devops.agent.media.SlideRenderer;
 import uz.devops.agent.media.SlideTheme;
 import uz.devops.agent.media.TtsClient;
+import uz.devops.agent.media.VideoAssembler;
+import uz.devops.agent.media.VideoService;
 
 /**
  * Media yadrosi (SlideRenderer, TtsClient, FfmpegRunner, VideoAssembler) Spring annotatsiyalarisiz
@@ -49,5 +52,16 @@ public class MediaConfig {
             }
             case NONE -> new SilentTtsClient(ffmpeg);
         };
+    }
+
+    @Bean
+    VideoAssembler videoAssembler(FfmpegRunner ffmpeg) {
+        return new VideoAssembler(ffmpeg);
+    }
+
+    @Bean
+    VideoService videoService(AgentProperties props, SlideRenderer renderer, TtsClient tts,
+                              VideoAssembler assembler, FfmpegRunner ffmpeg) {
+        return new VideoService(Path.of(props.media().workDir()), renderer, tts, assembler, ffmpeg);
     }
 }

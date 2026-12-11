@@ -12,7 +12,8 @@ public record AgentProperties(
         Telegram telegram,
         Instagram instagram,
         Tts tts,
-        Media media) {
+        Media media,
+        String sampleFile) {
 
     public record Anthropic(
             String apiKey,

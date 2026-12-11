@@ -14,6 +14,13 @@ mvn -q package
 set -a && . ./.env && set +a && java -jar target/devops-content-agent-*.jar
 ```
 
+Bot'siz lokal test (kalitlarsiz, jim ovoz bilan) — sample JSON'dan video:
+
+```bash
+AGENT_SAMPLE_FILE=samples/docker-basics.json TTS_PROVIDER=none java -jar target/devops-content-agent-*.jar
+# natija: work/sample-<vaqt>/final.mp4
+```
+
 Docker:
 
 ```bash
