@@ -1,0 +1,7 @@
+target/
+work/
+out/
+.env
+*.iml
+.idea/
+.vscode/

@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: devops-content-agent
+  main:
+    web-application-type: none
+  jackson:
+    mapper:
+      accept-case-insensitive-enums: true
+
+agent:
+  anthropic:
+    api-key: ${ANTHROPIC_API_KEY:}
+    model: ${ANTHROPIC_MODEL:claude-opus-5-5}
+    max-tokens: ${ANTHROPIC_MAX_TOKENS:8000}
+  telegram:
+    bot-token: ${TELEGRAM_BOT_TOKEN:}
+    admin-chat-id: ${TELEGRAM_ADMIN_CHAT_ID:}
+    channel-id: ${TELEGRAM_CHANNEL_ID:}
+  instagram:
+    enabled: ${INSTAGRAM_ENABLED:false}
+    ig-user-id: ${INSTAGRAM_IG_USER_ID:}
+    access-token: ${INSTAGRAM_ACCESS_TOKEN:}
+    api-version: ${INSTAGRAM_API_VERSION:v26.0}
+  tts:
+    provider: ${TTS_PROVIDER:none}
+    azure-key: ${AZURE_SPEECH_KEY:}
+    azure-region: ${AZURE_SPEECH_REGION:}
+    voice: ${TTS_VOICE:uz-UZ-MadinaNeural}
+  media:
+    work-dir: ${MEDIA_WORK_DIR:./work}
+    ffmpeg-path: ${FFMPEG_PATH:ffmpeg}
+    ffprobe-path: ${FFPROBE_PATH:ffprobe}
+    brand: ${MEDIA_BRAND:DevOps Oson}
+    font-sans: ${MEDIA_FONT_SANS:DejaVu Sans}
+    font-mono: ${MEDIA_FONT_MONO:DejaVu Sans Mono}
