@@ -14,6 +14,11 @@ import static org.mockito.Mockito.when;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.util.List;
+import uz.devops.agent.draft.Draft;
+import uz.devops.agent.pipeline.PlanItem;
 import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
 import uz.devops.agent.pipeline.ContentPipeline;
@@ -24,7 +29,7 @@ class UpdateHandlerTest {
     private final ObjectMapper mapper = new ObjectMapper();
     private final TelegramApi telegram = mock(TelegramApi.class);
     private final ContentPipeline pipeline = mock(ContentPipeline.class);
-    private final UpdateHandler handler = new UpdateHandler(telegram, pipeline, ADMIN);
+    private final UpdateHandler handler = new UpdateHandler(telegram, pipeline, ADMIN, ZoneId.of("Asia/Tashkent"));
 
     @Test
     void ignoresMessagesFromOtherChats() throws Exception {
@@ -94,6 +99,38 @@ class UpdateHandlerTest {
         handler.handle(callback(ADMIN, "retry:ab12:instagram"));
         verify(telegram).answerCallbackQuery("cb1", "Qayta urinilmoqda…");
         verify(telegram).editMessageReplyMarkup(ADMIN, 55L, null);
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void planSavesItemsInTashkentTime() throws Exception {
+        when(pipeline.plan(org.mockito.ArgumentMatchers.anyList())).thenAnswer(inv -> ((List<PlanItem>) inv.getArgument(0))
+                .stream().map(i -> Draft.scheduled("p1", i.topic(), i.publishAt())).toList());
+
+        handler.handle(message(ADMIN, "/plan\n2099-12-15 09:00 Docker nima?"));
+
+        org.mockito.ArgumentCaptor<List<PlanItem>> items = org.mockito.ArgumentCaptor.forClass(List.class);
+        verify(pipeline).plan(items.capture());
+        // 09:00 Toshkent = 04:00 UTC
+        org.assertj.core.api.Assertions.assertThat(items.getValue())
+                .containsExactly(new PlanItem(Instant.parse("2099-12-15T04:00:00Z"), "Docker nima?"));
+        verify(telegram).sendMessage(ADMIN, "✅ 1 ta mavzu rejalashtirildi (Asia/Tashkent):\n"
+                + "• 2099-12-15 09:00 — Docker nima? <code>p1</code>");
+    }
+
+    @Test
+    void planWithErrorsSavesNothing() throws Exception {
+        handler.handle(message(ADMIN, "/plan\n2099-12-15 09:00 OK\nnoto'g'ri qator"));
+        verify(pipeline, never()).plan(any());
+        verify(telegram).sendMessage(eq(ADMIN), contains("2-qator"));
+    }
+
+    @Test
+    void emptyPlanListsSchedule() throws Exception {
+        when(pipeline.scheduled()).thenReturn(List.of(
+                Draft.scheduled("p1", "Docker", Instant.parse("2099-01-01T04:30:00Z"))));
+        handler.handle(message(ADMIN, "/plan"));
+        verify(telegram).sendMessage(eq(ADMIN), contains("• 2099-01-01 09:30 — Docker <code>p1</code>"));
     }
 
     private JsonNode message(long chatId, String text) throws Exception {

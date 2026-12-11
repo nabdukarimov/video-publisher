@@ -13,7 +13,8 @@ public record AgentProperties(
         Instagram instagram,
         Tts tts,
         Media media,
-        String sampleFile) {
+        String sampleFile,
+        @DefaultValue("Asia/Tashkent") java.time.ZoneId timezone) {
 
     public record Anthropic(
             String apiKey,

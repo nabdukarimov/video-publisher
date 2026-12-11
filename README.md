@@ -38,7 +38,22 @@ docker run --env-file .env -v "$PWD/work:/app/work" devops-agent
 - Instagram `INSTAGRAM_ENABLED=true` bo'lsagina ulanadi (resumable upload — public URL kerak emas).
   Kerak: Professional akkaunt + Facebook Page, `instagram_basic` va `instagram_content_publish` ruxsatli
   long-lived token, IG user id.
-- Draftlar hozircha xotirada saqlanadi (restart'da yo'qoladi).
+- `/plan` — mavzularni oldindan rejalashtirish (vaqt `AGENT_TIMEZONE`, odatda Asia/Tashkent):
+
+  ```
+  /plan
+  2026-12-15 09:00 Docker nima?
+  2026-12-16 18:30 Docker volume
+  ```
+
+  Vaqti kelganda (har daqiqada tekshiriladi) kontent tayyorlanib admin'ga review'ga yuboriladi;
+  chiqarish baribir admin tasdig'i bilan. Bo'sh `/plan` joriy rejani ko'rsatadi.
+
+## Saqlash
+- `DB_URL` berilsa — PostgreSQL (`drafts` jadvali, sxemani Flyway yaratadi), draftlar va reja restart'dan omon qoladi.
+  Restart paytida tayyorlanayotgan/chiqarilayotgan draftlar `FAILED` qilinadi (🔄 Qayta bilan davom ettirish mumkin).
+- `DB_URL` bo'sh bo'lsa — xotirada (lokal test, sample rejimi uchun).
+- Haqiqiy PostgreSQL bilan testlar: `TEST_PG_URL=jdbc:postgresql://localhost:5432/agent_test TEST_PG_USER=... mvn test`
 
 ## Sozlamalar
 Barcha sozlamalar `application.yml` dagi `agent.*` bo'limida, qiymatlar env o'zgaruvchilaridan olinadi

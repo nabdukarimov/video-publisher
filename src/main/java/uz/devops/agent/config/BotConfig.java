@@ -61,7 +61,7 @@ public class BotConfig {
 
     @Bean
     UpdateHandler updateHandler(TelegramApi telegram, ContentPipeline pipeline, AgentProperties props) {
-        return new UpdateHandler(telegram, pipeline, props.telegram().adminChatId());
+        return new UpdateHandler(telegram, pipeline, props.telegram().adminChatId(), props.timezone());
     }
 
     /** Sample rejimida va token berilmaganda bot ishga tushmaydi. */

@@ -1,5 +1,7 @@
 package uz.devops.agent.draft;
 
+import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.UnaryOperator;
@@ -18,4 +20,10 @@ public interface DraftStore {
      * Topilmasa yoki holat mos kelmasa bo'sh qaytaradi.
      */
     Optional<Draft> transition(String id, Set<DraftStatus> from, UnaryOperator<Draft> change);
+
+    /** Berilgan holatlardagi draftlar, yaratilish vaqti bo'yicha. */
+    List<Draft> findByStatus(Set<DraftStatus> statuses);
+
+    /** Vaqti kelgan rejadagi draftlar: SCHEDULED va publish_at ≤ now, publish_at bo'yicha. */
+    List<Draft> findDue(Instant now);
 }

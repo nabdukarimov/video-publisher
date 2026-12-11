@@ -56,6 +56,31 @@ public class ContentPipeline {
         return draft;
     }
 
+    /** /plan: mavzularni SCHEDULED draft sifatida saqlaydi. */
+    public List<Draft> plan(List<PlanItem> items) {
+        return items.stream()
+                .map(i -> drafts.save(Draft.scheduled(newId(), i.topic().strip(), i.publishAt())))
+                .toList();
+    }
+
+    /** Rejadagi (hali boshlanmagan) mavzular, vaqti bo'yicha. */
+    public List<Draft> scheduled() {
+        return drafts.findByStatus(Set.of(DraftStatus.SCHEDULED)).stream()
+                .sorted(java.util.Comparator.comparing(Draft::publishAt))
+                .toList();
+    }
+
+    /** Vaqti kelgan rejadagi draft generatsiyasini boshlaydi (bir marta). */
+    public boolean startScheduled(String id) {
+        Optional<Draft> d = drafts.transition(id, Set.of(DraftStatus.SCHEDULED),
+                x -> x.withStatus(DraftStatus.GENERATING));
+        d.ifPresent(x -> {
+            notifyAdmin("⏰ Rejadagi mavzu tayyorlanmoqda: <b>" + Html.escape(x.topic()) + "</b>");
+            executor.execute(() -> run(id));
+        });
+        return d.isPresent();
+    }
+
     /** Ko'rib chiqilayotgan yoki yiqilgan draftni bekor qilib, shu mavzuda qaytadan tayyorlaydi. */
     public boolean regenerate(String id) {
         return drafts.transition(id, Set.of(DraftStatus.PENDING_REVIEW, DraftStatus.FAILED),

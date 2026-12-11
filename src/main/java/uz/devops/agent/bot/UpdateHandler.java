@@ -1,6 +1,11 @@
 package uz.devops.agent.bot;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import uz.devops.agent.draft.Draft;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import uz.devops.agent.pipeline.ContentPipeline;
@@ -18,16 +23,21 @@ public class UpdateHandler {
             Menga <b>mavzu</b> yozing, masalan: <i>Docker volume nima?</i>
             Men Telegram post, Instagram caption va vertikal video tayyorlab, sizga ko'rib chiqish uchun yuboraman.
 
-            Tugmalar: ✅ chiqarish, 🔄 qayta tayyorlash, ❌ bekor qilish.""";
+            Tugmalar: ✅ chiqarish, 🔄 qayta tayyorlash, ❌ bekor qilish.
+
+            /plan — mavzularni oldindan rejalashtirish (yozing: /plan, format ko'rsatiladi).""";
+    private static final DateTimeFormatter WHEN = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
     private final TelegramApi telegram;
     private final ContentPipeline pipeline;
     private final Long adminChatId;
+    private final ZoneId zone;
 
-    public UpdateHandler(TelegramApi telegram, ContentPipeline pipeline, Long adminChatId) {
+    public UpdateHandler(TelegramApi telegram, ContentPipeline pipeline, Long adminChatId, ZoneId zone) {
         this.telegram = telegram;
         this.pipeline = pipeline;
         this.adminChatId = adminChatId;
+        this.zone = zone;
     }
 
     public void handle(JsonNode update) {
@@ -49,6 +59,12 @@ public class UpdateHandler {
             reply("Mavzuni matn ko'rinishida yozing.");
             return;
         }
+        String command = text.split("\\s", 2)[0];
+        if (command.equals("/plan") || command.startsWith("/plan@")) {
+            // "/plan" qatorining qolgani bo'sh bo'lsa, keyingi qator 1-qator hisoblanadi
+            onPlan(text.substring(command.length()).replaceFirst("^[ \\t]*\\R", ""));
+            return;
+        }
         if (text.startsWith("/")) {
             reply(HELP);
             return;
@@ -63,6 +79,38 @@ public class UpdateHandler {
         } catch (Exception e) {
             reply("❌ Boshlab bo'lmadi: " + Html.escape(ErrorMessages.oneLine(e)));
         }
+    }
+
+    private void onPlan(String body) {
+        if (body.isBlank()) {
+            List<Draft> planned = pipeline.scheduled();
+            StringBuilder sb = new StringBuilder();
+            if (planned.isEmpty()) {
+                sb.append("🗓 Reja bo'sh.\n\n");
+            } else {
+                sb.append("🗓 <b>Reja</b> (").append(zone.getId()).append("):\n");
+                planned.forEach(d -> sb.append(line(d)).append('\n'));
+                sb.append('\n');
+            }
+            reply(sb.append(PlanParser.FORMAT_HELP).toString());
+            return;
+        }
+        PlanParser.Result result = PlanParser.parse(body, zone, Instant.now());
+        if (!result.ok()) {
+            StringBuilder sb = new StringBuilder("❌ Reja saqlanmadi:\n");
+            result.errors().forEach(e -> sb.append("• ").append(Html.escape(e)).append('\n'));
+            reply(sb.append('\n').append(PlanParser.FORMAT_HELP).toString());
+            return;
+        }
+        List<Draft> saved = pipeline.plan(result.items());
+        StringBuilder sb = new StringBuilder("✅ " + saved.size() + " ta mavzu rejalashtirildi (" + zone.getId() + "):\n");
+        saved.forEach(d -> sb.append(line(d)).append('\n'));
+        reply(sb.toString().strip());
+    }
+
+    private String line(Draft d) {
+        return "• " + WHEN.format(d.publishAt().atZone(zone)) + " — " + Html.escape(d.topic())
+                + " <code>" + d.id() + "</code>";
     }
 
     private void onCallback(JsonNode cb) {

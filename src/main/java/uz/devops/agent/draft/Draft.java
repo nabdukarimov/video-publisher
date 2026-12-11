@@ -19,6 +19,7 @@ public record Draft(
         String error,
         Long reviewMessageId,
         Map<String, PublishResult> results,
+        Instant publishAt,
         Instant createdAt,
         Instant updatedAt) {
 
@@ -28,38 +29,44 @@ public record Draft(
 
     public static Draft create(String id, String topic) {
         Instant now = Instant.now();
-        return new Draft(id, topic, DraftStatus.GENERATING, null, null, 0, null, null, Map.of(), now, now);
+        return new Draft(id, topic, DraftStatus.GENERATING, null, null, 0, null, null, Map.of(), null, now, now);
+    }
+
+    /** /plan uchun: {@code publishAt} kelganda generatsiya qilinadi. */
+    public static Draft scheduled(String id, String topic, Instant publishAt) {
+        Instant now = Instant.now();
+        return new Draft(id, topic, DraftStatus.SCHEDULED, null, null, 0, null, null, Map.of(), publishAt, now, now);
     }
 
     public Draft withStatus(DraftStatus s) {
-        return new Draft(id, topic, s, content, video, videoSeconds, error, reviewMessageId, results, createdAt,
+        return new Draft(id, topic, s, content, video, videoSeconds, error, reviewMessageId, results, publishAt, createdAt,
                 Instant.now());
     }
 
     public Draft withContent(ContentPackage c) {
-        return new Draft(id, topic, status, c, video, videoSeconds, error, reviewMessageId, results, createdAt,
+        return new Draft(id, topic, status, c, video, videoSeconds, error, reviewMessageId, results, publishAt, createdAt,
                 Instant.now());
     }
 
     public Draft withVideo(Path v, double seconds) {
-        return new Draft(id, topic, status, content, v, seconds, error, reviewMessageId, results, createdAt,
+        return new Draft(id, topic, status, content, v, seconds, error, reviewMessageId, results, publishAt, createdAt,
                 Instant.now());
     }
 
     public Draft withError(String e) {
-        return new Draft(id, topic, status, content, video, videoSeconds, e, reviewMessageId, results, createdAt,
+        return new Draft(id, topic, status, content, video, videoSeconds, e, reviewMessageId, results, publishAt, createdAt,
                 Instant.now());
     }
 
     public Draft withReviewMessageId(Long m) {
-        return new Draft(id, topic, status, content, video, videoSeconds, error, m, results, createdAt, Instant.now());
+        return new Draft(id, topic, status, content, video, videoSeconds, error, m, results, publishAt, createdAt, Instant.now());
     }
 
     /** Platforma natijasini qo'shadi yoki yangilaydi (tartib saqlanadi). */
     public Draft withResult(PublishResult r) {
         Map<String, PublishResult> merged = new LinkedHashMap<>(results);
         merged.put(r.platform(), r);
-        return new Draft(id, topic, status, content, video, videoSeconds, error, reviewMessageId, merged, createdAt,
+        return new Draft(id, topic, status, content, video, videoSeconds, error, reviewMessageId, merged, publishAt, createdAt,
                 Instant.now());
     }
 

@@ -3,11 +3,23 @@ spring:
     name: devops-content-agent
   main:
     web-application-type: none
+  # DB_URL bo'sh bo'lsa DataSource/JPA/Flyway o'chiriladi va draftlar xotirada saqlanadi
+  # (DatabaseModeEnvironmentPostProcessor). Masalan: jdbc:postgresql://localhost:5432/agent
+  datasource:
+    url: ${DB_URL:}
+    username: ${DB_USER:}
+    password: ${DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none   # sxemani Flyway boshqaradi
   jackson:
     mapper:
       accept-case-insensitive-enums: true
 
 agent:
+  # /plan vaqtlari shu zonada talqin qilinadi
+  timezone: ${AGENT_TIMEZONE:Asia/Tashkent}
   # berilsa, bot'siz shu JSON'dan final.mp4 yasaladi
   sample-file: ${AGENT_SAMPLE_FILE:}
   anthropic:
