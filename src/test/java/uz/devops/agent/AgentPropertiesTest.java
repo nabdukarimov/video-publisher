@@ -8,7 +8,9 @@ import org.springframework.boot.test.context.SpringBootTest;
 import uz.devops.agent.config.AgentProperties;
 
 @SpringBootTest(properties = {
-        "agent.tts.provider=AZURE",
+        "agent.tts.provider=azure",
+        "agent.tts.azure-key=test-key",
+        "agent.tts.azure-region=westeurope",
         "agent.telegram.admin-chat-id=12345",
         "agent.media.brand=Test Brand"
 })
