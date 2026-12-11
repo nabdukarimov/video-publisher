@@ -28,6 +28,13 @@ docker build -t devops-agent .
 docker run --env-file .env -v "$PWD/work:/app/work" devops-agent
 ```
 
+## Bot
+- Admin (`TELEGRAM_ADMIN_CHAT_ID`) botga mavzu yozadi → "⏳ tayyorlanmoqda" → preview: video, Telegram post,
+  Instagram caption va [✅ Chiqarish] [🔄 Qayta] [❌ Bekor] tugmalari.
+- Boshqa chat'lardan kelgan xabarlar e'tiborsiz qoldiriladi.
+- Bot kanalga **admin** qilingan bo'lishi kerak. Oddiy Bot API orqali video ≤50 MB.
+- Draftlar hozircha xotirada saqlanadi (restart'da yo'qoladi).
+
 ## Sozlamalar
 Barcha sozlamalar `application.yml` dagi `agent.*` bo'limida, qiymatlar env o'zgaruvchilaridan olinadi
 (ro'yxat: `.env.example`). Sirlarni kodga yozmang.
