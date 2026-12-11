@@ -3,6 +3,7 @@ package uz.devops.agent.config;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.net.http.HttpClient;
 import java.time.Duration;
+import java.util.List;
 import java.util.concurrent.Executor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,6 +23,7 @@ import uz.devops.agent.content.ContentGenerator;
 import uz.devops.agent.draft.DraftStore;
 import uz.devops.agent.media.VideoService;
 import uz.devops.agent.pipeline.ContentPipeline;
+import uz.devops.agent.publish.Publisher;
 
 @Configuration
 public class BotConfig {
@@ -52,8 +54,9 @@ public class BotConfig {
     @Bean
     ContentPipeline contentPipeline(ContentGenerator generator, VideoService videoService, DraftStore drafts,
                                     TelegramApi telegram, AgentProperties props,
-                                    @Qualifier("pipelineExecutor") Executor executor) {
-        return new ContentPipeline(generator, videoService, drafts, telegram, props.telegram().adminChatId(), executor);
+                                    @Qualifier("pipelineExecutor") Executor executor, List<Publisher> publishers) {
+        return new ContentPipeline(generator, videoService, drafts, telegram, props.telegram().adminChatId(), executor,
+                publishers);
     }
 
     @Bean

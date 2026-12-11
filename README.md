@@ -33,6 +33,11 @@ docker run --env-file .env -v "$PWD/work:/app/work" devops-agent
   Instagram caption va [✅ Chiqarish] [🔄 Qayta] [❌ Bekor] tugmalari.
 - Boshqa chat'lardan kelgan xabarlar e'tiborsiz qoldiriladi.
 - Bot kanalga **admin** qilingan bo'lishi kerak. Oddiy Bot API orqali video ≤50 MB.
+- [✅ Chiqarish] → avval Telegram kanal (video + post), keyin Instagram Reels. Admin'ga natija:
+  `✅ Telegram: havola`, `❌ Instagram: sabab` va faqat yiqilgan platforma uchun [🔁 qayta urinish] tugmasi.
+- Instagram `INSTAGRAM_ENABLED=true` bo'lsagina ulanadi (resumable upload — public URL kerak emas).
+  Kerak: Professional akkaunt + Facebook Page, `instagram_basic` va `instagram_content_publish` ruxsatli
+  long-lived token, IG user id.
 - Draftlar hozircha xotirada saqlanadi (restart'da yo'qoladi).
 
 ## Sozlamalar

@@ -1,5 +1,9 @@
 package uz.devops.agent.pipeline;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.Executor;
@@ -16,6 +20,8 @@ import uz.devops.agent.draft.DraftStore;
 import uz.devops.agent.media.SlideRenderer;
 import uz.devops.agent.media.VideoResult;
 import uz.devops.agent.media.VideoService;
+import uz.devops.agent.publish.PublishResult;
+import uz.devops.agent.publish.Publisher;
 
 /**
  * Mavzu → kontent → video → draft → admin'ga preview. Og'ir ish {@code pipelineExecutor}da fonda bajariladi.
@@ -30,15 +36,17 @@ public class ContentPipeline {
     private final TelegramApi telegram;
     private final Long adminChatId;
     private final Executor executor;
+    private final List<Publisher> publishers;
 
     public ContentPipeline(ContentGenerator generator, VideoService videoService, DraftStore drafts,
-                           TelegramApi telegram, Long adminChatId, Executor executor) {
+                           TelegramApi telegram, Long adminChatId, Executor executor, List<Publisher> publishers) {
         this.generator = generator;
         this.videoService = videoService;
         this.drafts = drafts;
         this.telegram = telegram;
         this.adminChatId = adminChatId;
         this.executor = executor;
+        this.publishers = List.copyOf(publishers);
     }
 
     /** Yangi draft yaratib, generatsiyani fonda boshlaydi. */
@@ -69,10 +77,72 @@ public class ContentPipeline {
                 .orElse(false);
     }
 
-    /** Bosqich 6'da publisher'lar ulanadi. */
+    /** Ko'rib chiqilayotgan draftni barcha platformalarga fonda chiqaradi. */
     public boolean publish(String id) {
-        notifyAdmin("ℹ️ Chiqarish (Telegram/Instagram publisher'lari) keyingi bosqichda ulanadi.");
-        return false;
+        Optional<Draft> d = drafts.transition(id, Set.of(DraftStatus.PENDING_REVIEW),
+                x -> x.withStatus(DraftStatus.PUBLISHING));
+        d.ifPresent(x -> executor.execute(() -> runPublish(id, publishers)));
+        return d.isPresent();
+    }
+
+    /** Faqat yiqilgan platforma uchun qayta urinish. */
+    public boolean retry(String id, String platform) {
+        Optional<Publisher> publisher = publishers.stream()
+                .filter(p -> p.name().equalsIgnoreCase(platform)).findFirst();
+        boolean failedBefore = drafts.find(id)
+                .map(x -> x.results().values().stream()
+                        .anyMatch(r -> !r.success() && r.platform().equalsIgnoreCase(platform)))
+                .orElse(false);
+        if (publisher.isEmpty() || !failedBefore) {
+            return false;
+        }
+        Optional<Draft> d = drafts.transition(id, Set.of(DraftStatus.PARTIALLY_PUBLISHED, DraftStatus.FAILED),
+                x -> x.withStatus(DraftStatus.PUBLISHING));
+        d.ifPresent(x -> executor.execute(() -> runPublish(id, List.of(publisher.get()))));
+        return d.isPresent();
+    }
+
+    /** Publisher'lar mustaqil: biri yiqilsa (hatto exception bilan), qolganlari davom etadi. */
+    void runPublish(String id, List<Publisher> targets) {
+        for (Publisher p : targets) {
+            Draft current = drafts.find(id).orElseThrow();
+            PublishResult r;
+            try {
+                r = p.publish(current);
+            } catch (Exception e) {
+                log.error("{} publisher xatosi (draft {})", p.name(), id, e);
+                r = PublishResult.fail(p.name(), ErrorMessages.oneLine(e));
+            }
+            PublishResult result = r;
+            drafts.update(id, x -> x.withResult(result));
+        }
+        Draft done = drafts.update(id, x -> x.withStatus(x.publishOutcome())).orElseThrow();
+        reportPublish(done);
+    }
+
+    /** "✅ Telegram / ❌ Instagram: sabab" + faqat yiqilganlar uchun retry tugmalari. */
+    void reportPublish(Draft d) {
+        StringBuilder text = new StringBuilder("📣 <b>" + Html.escape(d.topic()) + "</b>\n");
+        List<Button> retry = new ArrayList<>();
+        for (PublishResult r : d.results().values()) {
+            if (r.success()) {
+                text.append("✅ ").append(r.platform());
+                if (r.reference() != null) {
+                    text.append(": ").append(Html.escape(r.reference()));
+                }
+            } else {
+                text.append("❌ ").append(r.platform()).append(": ").append(Html.escape(r.error()));
+                retry.add(new Button("🔁 " + r.platform(),
+                        "retry:" + d.id() + ":" + r.platform().toLowerCase(Locale.ROOT)));
+            }
+            text.append('\n');
+        }
+        try {
+            telegram.sendMessage(adminChatId, text.toString().strip(),
+                    retry.isEmpty() ? null : TelegramApi.keyboard(retry.toArray(Button[]::new)));
+        } catch (Exception e) {
+            log.warn("Natija admin'ga yuborilmadi: {}", ErrorMessages.oneLine(e));
+        }
     }
 
     void run(String id) {

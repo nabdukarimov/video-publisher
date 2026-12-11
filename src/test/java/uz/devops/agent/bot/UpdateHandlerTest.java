@@ -5,7 +5,6 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -86,7 +85,15 @@ class UpdateHandlerTest {
     void publishCallbackDelegates() throws Exception {
         handler.handle(callback(ADMIN, "pub:ab12"));
         verify(pipeline).publish("ab12");
-        verify(telegram).answerCallbackQuery(eq("cb1"), isNull());
+        verify(telegram).answerCallbackQuery("cb1", "Bu draft allaqachon yopilgan");
+    }
+
+    @Test
+    void retryCallbackPassesPlatform() throws Exception {
+        when(pipeline.retry("ab12", "instagram")).thenReturn(true);
+        handler.handle(callback(ADMIN, "retry:ab12:instagram"));
+        verify(telegram).answerCallbackQuery("cb1", "Qayta urinilmoqda…");
+        verify(telegram).editMessageReplyMarkup(ADMIN, 55L, null);
     }
 
     private JsonNode message(long chatId, String text) throws Exception {

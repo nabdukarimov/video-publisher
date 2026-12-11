@@ -32,6 +32,8 @@ import uz.devops.agent.draft.DraftStatus;
 import uz.devops.agent.draft.InMemoryDraftStore;
 import uz.devops.agent.media.VideoResult;
 import uz.devops.agent.media.VideoService;
+import uz.devops.agent.publish.PublishResult;
+import uz.devops.agent.publish.Publisher;
 
 class ContentPipelineTest {
 
@@ -43,12 +45,17 @@ class ContentPipelineTest {
     private final VideoService video = mock(VideoService.class);
     private final TelegramApi telegram = mock(TelegramApi.class);
     private final InMemoryDraftStore store = new InMemoryDraftStore();
+    private final Publisher telegramPub = mock(Publisher.class);
+    private final Publisher instagramPub = mock(Publisher.class);
     private ContentPipeline pipeline;
 
     @BeforeEach
     void setUp() {
         // to'g'ridan-to'g'ri executor: testda hammasi sinxron
-        pipeline = new ContentPipeline(generator, video, store, telegram, ADMIN, Runnable::run);
+        pipeline = new ContentPipeline(generator, video, store, telegram, ADMIN, Runnable::run,
+                List.of(telegramPub, instagramPub));
+        when(telegramPub.name()).thenReturn("Telegram");
+        when(instagramPub.name()).thenReturn("Instagram");
         when(telegram.sendMessage(any(), anyString(), any())).thenReturn(321L);
     }
 
@@ -111,5 +118,68 @@ class ContentPipelineTest {
         verify(generator).generate("Docker");
         assertThat(pipeline.regenerate("old1")).isFalse();
         assertThat(pipeline.regenerate("yoq")).isFalse();
+    }
+
+    private Draft pending() {
+        return store.save(Draft.create("ab12", "Docker").withContent(PKG)
+                .withVideo(Path.of("/v.mp4"), 60).withStatus(DraftStatus.PENDING_REVIEW));
+    }
+
+    @Test
+    void publishAllOk() {
+        pending();
+        when(telegramPub.publish(any())).thenReturn(PublishResult.ok("Telegram", "https://t.me/k/5"));
+        when(instagramPub.publish(any())).thenReturn(PublishResult.ok("Instagram", "https://instagram.com/reel/x"));
+
+        assertThat(pipeline.publish("ab12")).isTrue();
+
+        Draft d = store.find("ab12").orElseThrow();
+        assertThat(d.status()).isEqualTo(DraftStatus.PUBLISHED);
+        verify(telegram).sendMessage(ADMIN,
+                "📣 <b>Docker</b>\n✅ Telegram: https://t.me/k/5\n✅ Instagram: https://instagram.com/reel/x", null);
+        assertThat(pipeline.publish("ab12")).as("ikkinchi bosish").isFalse();
+    }
+
+    @Test
+    void oneFailsOtherContinuesAndRetryButtonOnlyForFailed() {
+        pending();
+        when(telegramPub.publish(any())).thenThrow(new IllegalStateException("kanal topilmadi"));
+        when(instagramPub.publish(any())).thenReturn(PublishResult.ok("Instagram", null));
+
+        pipeline.publish("ab12");
+
+        assertThat(store.find("ab12").orElseThrow().status()).isEqualTo(DraftStatus.PARTIALLY_PUBLISHED);
+        verify(instagramPub).publish(any());
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<Map<String, Object>> kb = ArgumentCaptor.forClass(Map.class);
+        verify(telegram).sendMessage(eq(ADMIN), eq("📣 <b>Docker</b>\n❌ Telegram: kanal topilmadi\n✅ Instagram"),
+                kb.capture());
+        assertThat(kb.getValue().toString()).contains("retry:ab12:telegram").doesNotContain("instagram");
+    }
+
+    @Test
+    void allFailMarksFailedAndRetryFixesIt() {
+        pending();
+        when(telegramPub.publish(any())).thenReturn(PublishResult.fail("Telegram", "x"));
+        when(instagramPub.publish(any())).thenReturn(PublishResult.fail("Instagram", "kunlik API post limiti tugagan"));
+        pipeline.publish("ab12");
+        assertThat(store.find("ab12").orElseThrow().status()).isEqualTo(DraftStatus.FAILED);
+
+        when(telegramPub.publish(any())).thenReturn(PublishResult.ok("Telegram", "ok"));
+        assertThat(pipeline.retry("ab12", "telegram")).isTrue();
+
+        Draft d = store.find("ab12").orElseThrow();
+        assertThat(d.status()).isEqualTo(DraftStatus.PARTIALLY_PUBLISHED);
+        assertThat(d.results().get("Telegram").success()).isTrue();
+        verify(instagramPub, times(1)).publish(any());
+        assertThat(pipeline.retry("ab12", "telegram")).as("endi yiqilmagan").isFalse();
+        assertThat(pipeline.retry("ab12", "tiktok")).isFalse();
+    }
+
+    @Test
+    void retryNotAllowedForGenerationFailure() {
+        store.save(Draft.create("g1", "Docker").withStatus(DraftStatus.FAILED));
+        assertThat(pipeline.retry("g1", "telegram")).isFalse();
+        verify(telegramPub, never()).publish(any());
     }
 }

@@ -76,6 +76,7 @@ public class UpdateHandler {
         String[] parts = cb.path("data").asText("").split(":");
         String action = parts[0];
         String id = parts.length > 1 ? parts[1] : "";
+        String platform = parts.length > 2 ? parts[2] : "";
 
         boolean accepted;
         String answer;
@@ -83,7 +84,11 @@ public class UpdateHandler {
             switch (action) {
                 case "pub" -> {
                     accepted = pipeline.publish(id);
-                    answer = accepted ? "Chiqarilmoqda…" : null;
+                    answer = accepted ? "Chiqarilmoqda…" : "Bu draft allaqachon yopilgan";
+                }
+                case "retry" -> {
+                    accepted = pipeline.retry(id, platform);
+                    answer = accepted ? "Qayta urinilmoqda…" : "Qayta urinib bo'lmaydi";
                 }
                 case "regen" -> {
                     accepted = pipeline.regenerate(id);
