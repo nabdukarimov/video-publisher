@@ -1,0 +1,50 @@
+{
+  "topic": "Docker nima?",
+  "telegramPost": "<b>🐳 Docker nima? Oddiy tilda</b>\n\nTasavvur qiling: siz yangi uyga koʻchyapsiz. Har bir buyumni alohida tashigandan koʻra, hammasini bitta qutiga joylab, qutini butunligicha olib borish osonroq.\n\n<b>Docker</b> ham xuddi shunday: ilovani unga kerak boʻlgan hamma narsa (kutubxonalar, sozlamalar, runtime) bilan birga bitta <i>container</i>ga (izolyatsiya qilingan muhit) joylaydi. Natijada ilova sizning noutbukingizda ham, serverda ham bir xil ishlaydi.\n\n<b>Asosiy tushunchalar:</b>\n• <code>Dockerfile</code> — retsept\n• <code>image</code> — retseptdan yigʻilgan shablon\n• <code>container</code> — imagedan ishga tushgan nusxa\n\n<b>Amaliy misol:</b>\n<pre>docker run -d -p 8080:80 nginx\ndocker ps</pre>\nBirinchi buyruq nginx veb serverini fon rejimida ishga tushiradi, ikkinchisi ishlayotgan containerlarni koʻrsatadi.\n\n💡 <b>Keng tarqalgan xato:</b> containerni oʻchirsangiz, ichidagi maʼlumotlar ham yoʻqoladi. Muhim maʼlumotlar uchun <code>volume</code> ishlating.\n\nSiz Docker'ni qayerda ishlatib koʻrgansiz? Izohda yozing 👇\n\n#docker #devops #container",
+  "videoCaption": "🐳 <b>Docker nima?</b>\n\nIlovani hamma kerakli narsasi bilan bitta containerga joylab, istalgan joyda bir xil ishga tushirish vositasi.\n\nDockerfile → image → container. Muhim maʼlumotlar uchun volume ishlatishni unutmang!\n\n#docker #devops",
+  "instagramCaption": "🐳 Docker nima?\n\nKoʻchayotganda hamma narsani bitta qutiga joylaysiz — Docker ham ilovani kutubxonalari va sozlamalari bilan birga bitta containerga joylaydi. Natija: ilova hamma joyda bir xil ishlaydi.\n\n📌 Dockerfile — retsept\n📌 Image — shablon\n📌 Container — ishlayotgan nusxa\n\n💡 Maslahat: muhim maʼlumotlarni volume'da saqlang, aks holda container bilan birga yoʻqoladi.\n\nSaqlab qoʻying va DevOps oʻrganayotgan doʻstingizga yuboring!\n\n#docker #devops #container #dasturlash #linux #backend #itoʻzbekcha",
+  "scenes": [
+    {
+      "type": "TITLE",
+      "title": "Docker nima?",
+      "items": ["Bir daqiqada oddiy tilda"],
+      "narration": "Salom! Bugun Docker nima ekanini va u nega bunchalik mashhur boʻlganini bir daqiqada tushuntiraman."
+    },
+    {
+      "type": "BULLETS",
+      "title": "Koʻchish qutisi oʻxshatishi",
+      "items": ["Hamma buyum bitta qutida", "Quti istalgan uyda ochiladi", "Ichidagi narsalar aralashmaydi"],
+      "narration": "Koʻchayotganda hamma narsani bitta qutiga joylaysiz va qutini butunligicha olib borasiz. Docker ham ilovani xuddi shunday qutiga, yaʼni containerga joylaydi."
+    },
+    {
+      "type": "FLOW",
+      "title": "Dockerfile'dan containergacha",
+      "items": ["Dockerfile", "docker build", "Image", "docker run", "Container"],
+      "narration": "Avval Dockerfile, yaʼni retsept yoziladi. Undan build buyrugʻi bilan image yigʻiladi, run buyrugʻi esa imagedan container ishga tushiradi."
+    },
+    {
+      "type": "CODE",
+      "title": "Birinchi containerimiz",
+      "code": "# nginx serverini ishga tushir\n$ docker run -d -p 8080:80 nginx\n\n# ishlayotganlarni koʻr\n$ docker ps",
+      "narration": "Birinchi buyruq nginx veb serverini fon rejimida ishga tushiradi va uni sakkiz ming sakson portiga ulaydi. Ikkinchisi esa ishlayotgan containerlar roʻyxatini koʻrsatadi."
+    },
+    {
+      "type": "CODE",
+      "title": "docker-compose.yml",
+      "code": "services:\n  web:\n    image: nginx:alpine\n    ports:\n      - \"8080:80\"\n    volumes:\n      - ./site:/usr/share/nginx\n  db:\n    image: postgres:16 # baza",
+      "narration": "Bir nechta containerni birga boshqarish uchun compose fayli ishlatiladi. Bu yerda veb server va maʼlumotlar bazasi bitta faylda tasvirlangan."
+    },
+    {
+      "type": "BULLETS",
+      "title": "Keng tarqalgan xato",
+      "items": ["Container oʻchsa, maʼlumot ham oʻchadi", "Yechim: volume ishlating", "Image'ni kichik saqlang"],
+      "narration": "Koʻp uchraydigan xato: container oʻchirilganda ichidagi maʼlumotlar ham yoʻqoladi. Muhim maʼlumotlar uchun volume ishlating."
+    },
+    {
+      "type": "TITLE",
+      "title": "Image — shablon, container — nusxa",
+      "items": ["Keyingi darsda: Dockerfile yozamiz"],
+      "narration": "Esda tuting: image bu shablon, container esa undan ishga tushgan nusxa. Keyingi darsda oʻzimiz Dockerfile yozamiz. Obuna boʻlishni unutmang!"
+    }
+  ]
+}
